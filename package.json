@@ -1,0 +1,13 @@
+{
+  "name": "midnight-gala",
+  "version": "1.0.0",
+  "description": "A two-player black-tie 'how well do you know me' game for long-distance date nights.",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

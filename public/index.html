@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Midnight Gala</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Italiana&family=Cormorant+Garamond:ital,wght@0,500;1,500;1,600&family=Jost:wght@400;500&display=swap">
+<style>
+/* Layout: one engraved invitation card on velvet, a single scene at a time (lobby → toasts → finale). */
+:root{
+  --velvet:#240c14;
+  --velvet-glow:#57203a;
+  --panel:#341420;
+  --gold:#d9b46c;
+  --gold-dim:rgba(217,180,108,.35);
+  --ivory:#f3e8d6;
+  --muted:#c3a3a6;
+  --wax:#8d1c2e;
+  --display:'Italiana','Didot','Bodoni MT',Georgia,serif;
+  --serif:'Cormorant Garamond',Garamond,Georgia,serif;
+  --body:'Jost','Futura','Segoe UI',system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;background:radial-gradient(ellipse 90% 60% at 50% -10%,var(--velvet-glow) 0%,var(--velvet) 70%) fixed,var(--velvet);color:var(--ivory);font-family:var(--body);font-size:16px;line-height:1.55}
+.wrap{max-width:640px;margin:0 auto;padding-block:calc(36px + env(safe-area-inset-top,0px)) calc(64px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:28px}
+main{display:flex;flex-direction:column;gap:20px}
+.brand{text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center}
+.eyebrow{font-size:.72rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold)}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(2.4rem,8vw,3.6rem);letter-spacing:.05em;margin:0;line-height:1.05;text-wrap:balance}
+.rule{display:flex;align-items:center;gap:12px;color:var(--gold);width:min(260px,70%)}
+.rule::before,.rule::after{content:"";flex:1;height:1px;background:var(--gold-dim)}
+.card{background:var(--panel);border:1px solid var(--gold);outline:1px solid var(--gold-dim);outline-offset:-8px;padding:34px 28px;display:flex;flex-direction:column;gap:20px}
+.card h2{font-family:var(--display);font-weight:400;font-size:1.9rem;margin:0;letter-spacing:.03em;text-wrap:balance}
+.lead{font-family:var(--serif);font-size:1.25rem;font-style:italic;color:var(--muted);margin:0}
+.q{font-family:var(--serif);font-style:italic;font-weight:600;font-size:clamp(1.6rem,5.5vw,2.1rem);line-height:1.2;margin:0;text-wrap:balance}
+.center{text-align:center;align-items:center}
+p{margin:0}
+.small{font-size:.9rem;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.row.center{justify-content:center}
+.btn{font:500 .82rem/1 var(--body);letter-spacing:.16em;text-transform:uppercase;padding:14px 22px;border:1px solid var(--gold);background:var(--gold);color:var(--velvet);cursor:pointer;border-radius:0;transition:background .2s,color .2s}
+.btn:hover{background:var(--ivory);border-color:var(--ivory)}
+.btn.ghost{background:transparent;color:var(--gold)}
+.btn.ghost:hover{background:var(--gold-dim);color:var(--ivory)}
+.link{background:none;border:0;color:var(--muted);font:inherit;font-size:.85rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px}
+.link:hover{color:var(--ivory)}
+:focus-visible{outline:2px solid var(--ivory)!important;outline-offset:3px}
+label{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+input[type=text],textarea{width:100%;background:transparent;border:0;border-bottom:1px solid var(--gold-dim);color:var(--ivory);font-family:var(--serif);font-size:1.4rem;padding:8px 2px;resize:vertical;border-radius:0}
+input[type=text]:focus,textarea:focus{outline:none;border-bottom-color:var(--gold)}
+textarea{min-height:84px;border:1px solid var(--gold-dim);padding:12px}
+.field{display:flex;flex-direction:column;gap:6px}
+.places{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.place{border:1px solid var(--gold-dim);padding:20px 18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.place.mine{border-color:var(--gold);background:rgba(217,180,108,.07)}
+.place .who{font-family:var(--display);font-size:1.6rem;min-height:1.6em;overflow-wrap:anywhere}
+.invite{border:1px dashed var(--gold-dim);padding:14px;display:flex;flex-direction:column;gap:8px}
+.invite code{font-family:ui-monospace,Consolas,monospace;font-size:.85rem;color:var(--ivory);overflow-wrap:anywhere;user-select:all}
+.reveal{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.envelope{border-top:1px solid var(--gold);padding-top:12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.envelope .ans{font-family:var(--serif);font-size:1.45rem;font-style:italic;overflow-wrap:anywhere}
+.seal{width:68px;height:68px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#b53247,var(--wax) 60%,#5c0f1c);display:grid;place-items:center;font-family:var(--display);font-size:1.8rem;color:var(--gold);box-shadow:0 2px 0 #4a0b16,inset 0 0 0 5px rgba(0,0,0,.18);margin:0 auto;animation:press .5s ease-out}
+@keyframes press{from{transform:scale(1.35);opacity:0}to{transform:scale(1);opacity:1}}
+.scoreline{display:flex;justify-content:center;gap:28px;font-variant-numeric:tabular-nums;font-size:.85rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.scoreline b{color:var(--gold);font-weight:500;font-size:1.05rem;letter-spacing:0}
+.big{font-family:var(--display);font-size:3.4rem;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1}
+.verdict{font-family:var(--serif);font-size:1.35rem;font-style:italic}
+.banner{border:1px dashed var(--gold-dim);padding:12px 14px;font-size:.9rem;color:var(--muted)}
+.progress{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
+.progress i{width:14px;height:2px;background:var(--gold-dim)}
+.progress i.on{background:var(--gold)}
+@media (max-width:480px){.places,.reveal{grid-template-columns:1fr}.card{padding:28px 20px}}
+@media (prefers-reduced-motion:reduce){.seal{animation:none}.btn{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="brand">
+    <span class="eyebrow">Black tie · Admit two</span>
+    <h1>The Midnight Gala</h1>
+    <span class="rule">✦</span>
+  </header>
+  <main id="app" aria-live="polite">
+    <section class="card center"><p class="lead">Setting the tables…</p></section>
+  </main>
+</div>
+
+<script>
+const QUESTIONS = [
+  "What would {n} order at a five-star restaurant?",
+  "Where would {n} go for the most extravagant date imaginable?",
+  "Which celebrity would {n} seat at their dinner table?",
+  "What is {n}'s signature drink?",
+  "What song would {n} request for your first dance?",
+  "What did {n} first notice about you?",
+  "If {n} won a million euros tonight, what would they buy first?",
+  "What is {n}'s secret guilty-pleasure movie or show?",
+  "Which small thing you do makes {n} smile the most?",
+  "What is {n}'s idea of a perfect lazy Sunday?",
+  "What is {n}'s biggest pet peeve?",
+  "Which fictional character is {n} most like, according to {n}?",
+  "Which city would {n} move to tomorrow if they could?",
+  "What is {n} most likely to be late for?",
+  "Which dish could {n} eat every day for a year?",
+  "What is the first thing {n} wants to do when you're finally together?"
+];
+const TOTAL = QUESTIONS.length;
+const PTS_LABEL = {2:"Spot on", 1:"Close enough", 0:"Not quite"};
+
+/* ---------- room from the URL ---------- */
+const params = new URLSearchParams(location.search);
+let ROOM = (params.get('room') || '').toLowerCase();
+if(!/^[a-z0-9]{4,12}$/.test(ROOM)){
+  const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
+  ROOM = Array.from(crypto.getRandomValues(new Uint8Array(6)), b => chars[b % chars.length]).join('');
+  history.replaceState(null, '', '?room=' + ROOM);
+}
+const INVITE = location.origin + location.pathname + '?room=' + ROOM;
+const SEAT_KEY = 'gala-seat-' + ROOM;
+
+const app = document.getElementById('app');
+let mode = 'loading', docs = {}, saveNote = '', copied = false;
+let mySeat = load(SEAT_KEY);
+let paper = null;
+
+function load(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function store(k,v){ try{ v==null ? localStorage.removeItem(k) : localStorage.setItem(k,v); }catch(e){} }
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const other = s => s === 'a' ? 'b' : 'a';
+const subjectOf = r => r % 2 === 1 ? 'a' : 'b';
+const question = (r, name) => esc(QUESTIONS[r-1]).split('{n}').join(esc(name));
+
+/* ---------- render with input preservation ---------- */
+function render(){
+  const vals = {}; app.querySelectorAll('input,textarea').forEach(el => { if(el.id) vals[el.id] = el.value; });
+  const act = document.activeElement && app.contains(document.activeElement) ? document.activeElement.id : null;
+  app.innerHTML = mode === 'live' ? liveView()
+    : mode === 'paper' ? paperView()
+    : mode === 'loading' ? `<section class="card center"><p class="lead">Waking up the ballroom…</p><p class="small">The first visit can take up to a minute while the server starts.</p></section>`
+    : offlineView();
+  for(const id in vals){ const el = document.getElementById(id); if(el) el.value = vals[id]; }
+  if(act){ const el = document.getElementById(act); if(el){ el.focus(); try{ const n = el.value.length; el.setSelectionRange(n,n); }catch(e){} } }
+}
+
+function progress(r){ let h='<div class="progress" aria-hidden="true">'; for(let i=1;i<=TOTAL;i++) h += `<i class="${i<=r?'on':''}"></i>`; return h+'</div>'; }
+function scoreline(names, sc){ return `<div class="scoreline"><span>${esc(names.a)} <b>${sc.a}</b></span><span>${esc(names.b)} <b>${sc.b}</b></span></div>`; }
+
+function finaleCard(names, sc, rounds, againAct){
+  const max = Math.ceil(rounds/2)*2;
+  let title, line;
+  if(sc.a === sc.b){ title = "A perfect match"; line = "You know each other equally well. Raise a glass to that."; }
+  else { const w = sc.a > sc.b ? 'a' : 'b'; title = `${esc(names[w])} takes the crown`; line = `${esc(names[w])} knows ${esc(names[other(w)])} best tonight. The loser plans the next date.`; }
+  return `<section class="card center">
+    <span class="eyebrow">The final toast</span>
+    <h2>${title}</h2>
+    <div class="row center" style="gap:48px">
+      <div><div class="big">${sc.a}</div><p class="small">${esc(names.a)}</p></div>
+      <div><div class="big">${sc.b}</div><p class="small">${esc(names.b)}</p></div>
+    </div>
+    <p class="lead">${line}</p>
+    <p class="small">Out of a possible ${max} points each. Now put on a slow song and dance.</p>
+    <div class="row center"><button class="btn" data-act="${againAct}">Host another gala</button></div>
+  </section>`;
+}
+
+/* ---------- live (synced) mode ---------- */
+function liveState(){
+  const g = docs.game || {game:1, round:0, ended:false};
+  const G = g.game || 1, R = g.round || 0;
+  const names = {a: docs['seat-a']?.name || '', b: docs['seat-b']?.name || ''};
+  const sc = {a:0, b:0};
+  for(let r=1; r<=TOTAL; r++){ const j = docs[`g${G}-r${r}-judge`]; if(j && typeof j.points === 'number') sc[other(subjectOf(r))] += j.points; }
+  return {G, R, ended: !!g.ended, names, sc,
+    ans: {a: docs[`g${G}-r${R}-a`]?.text, b: docs[`g${G}-r${R}-b`]?.text},
+    judge: docs[`g${G}-r${R}-judge`]?.points};
+}
+
+function liveView(){
+  const s = liveState();
+  const banner = saveNote ? `<p class="banner">${esc(saveNote)}</p>` : '';
+
+  if(!mySeat || !s.names[mySeat] || s.R === 0) return banner + lobbyView(s);
+  if(s.ended) return banner + finaleCard(s.names, s.sc, s.R, 'again');
+
+  const subj = subjectOf(s.R), guesser = other(subj), me = mySeat, them = other(me);
+  const iAmSubject = me === subj;
+  let body;
+  if(s.ans.a != null && s.ans.b != null){
+    body = `<div class="reveal">
+      <div class="envelope"><label>${esc(s.names[subj])}'s answer</label><p class="ans">${esc(s.ans[subj])}</p></div>
+      <div class="envelope"><label>${esc(s.names[guesser])}'s guess</label><p class="ans">${esc(s.ans[guesser])}</p></div>
+    </div>`;
+    if(s.judge == null){
+      body += iAmSubject
+        ? `<p class="lead">How close did ${esc(s.names[guesser])} get?</p>
+           <div class="row center"><button class="btn" data-act="judge" data-pts="2">Spot on · 2</button><button class="btn ghost" data-act="judge" data-pts="1">Close · 1</button><button class="btn ghost" data-act="judge" data-pts="0">Not quite · 0</button></div>`
+        : `<p class="lead">Waiting for ${esc(s.names[subj])} to judge your guess…</p>`;
+    } else {
+      body += `<p class="verdict">${PTS_LABEL[s.judge]}: ${s.judge} ${s.judge===1?'point':'points'} to ${esc(s.names[guesser])}.</p>
+        <div class="row center"><button class="btn" data-act="next">${s.R >= TOTAL ? 'To the final toast' : 'Next toast'}</button></div>`;
+    }
+  } else if(s.ans[me] != null){
+    body = `<div class="seal" aria-hidden="true">${esc((s.names[me]||'?').charAt(0).toUpperCase())}</div>
+      <p class="lead">Sealed. Waiting for ${esc(s.names[them])} to seal theirs…</p>`;
+  } else {
+    const id = `answer-${s.G}-${s.R}`;
+    body = `<p class="small">${iAmSubject ? 'Answer truthfully, about yourself.' : `Guess what ${esc(s.names[subj])} will say.`} ${s.ans[them] != null ? `${esc(s.names[them])} has already sealed theirs.` : ''}</p>
+      <div class="field"><label for="${id}">Your ${iAmSubject ? 'answer' : 'guess'}</label><textarea id="${id}" maxlength="280" placeholder="Write it here…"></textarea></div>
+      <div class="row center"><button class="btn" data-act="seal" data-field="${id}">Seal it</button></div>`;
+  }
+  return banner + `${progress(s.R)}
+    <section class="card center">
+      <span class="eyebrow">Toast ${s.R} of ${TOTAL} · in honour of ${esc(s.names[subj])}</span>
+      <p class="q">${question(s.R, s.names[subj])}</p>
+      ${body}
+    </section>
+    ${scoreline(s.names, s.sc)}
+    <div class="row center"><button class="link" data-act="end">End the evening early</button></div>`;
+}
+
+function lobbyView(s){
+  const place = seat => {
+    const mine = mySeat === seat, name = s.names[seat];
+    const id = `name-${seat}`;
+    return `<div class="place ${mine?'mine':''}">
+      <span class="eyebrow">${seat==='a'?'First':'Second'} place card</span>
+      ${mine || !name
+        ? `<div class="field"><label for="${id}">${mine ? 'Your name' : 'Name'}</label><input type="text" id="${id}" maxlength="24" value="${esc(name)}" placeholder="Your name"></div>
+           <button class="btn ${mine?'':'ghost'}" data-act="seat" data-seat="${seat}">${mine ? 'Update' : 'This is me'}</button>`
+        : `<div class="who">${esc(name)}</div><p class="small">Seated</p>
+           <button class="link" data-act="seat-take" data-seat="${seat}">That's me, on this device</button>`}
+    </div>`;
+  };
+  const ready = s.names.a && s.names.b && mySeat && s.names[mySeat];
+  return `<section class="card">
+    <div class="center" style="display:flex;flex-direction:column;gap:10px">
+      <span class="eyebrow">You are cordially invited</span>
+      <h2>Find your place card</h2>
+      <p class="lead">Each of you opens this invitation on your own device and claims a seat.</p>
+    </div>
+    <div class="invite">
+      <label>Send your date this link</label>
+      <code id="invite-link">${esc(INVITE)}</code>
+      <div class="row"><button class="btn ghost" data-act="copy">${copied ? 'Copied' : 'Copy link'}</button></div>
+    </div>
+    <div class="places">${place('a')}${place('b')}</div>
+    <p class="small">Over ${TOTAL} toasts you take turns as the honoree. The honoree answers a question about themselves, the other guesses, and both answers stay sealed until you've each locked in. The honoree then judges the guess: 2 points for spot on, 1 for close.</p>
+    <div class="row center">${ready
+      ? `<button class="btn" data-act="open">Open the ballroom</button>`
+      : `<p class="small">${mySeat ? 'Waiting for your date to take a seat…' : 'Choose your seat to begin.'}</p>`}</div>
+  </section>`;
+}
+
+async function put(id, data){
+  try {
+    const r = await fetch(`/api/rooms/${ROOM}/docs`, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({id, data})});
+    if(!r.ok) throw new Error(r.status);
+    if(saveNote){ saveNote = ''; render(); }
+  } catch(e){
+    saveNote = "That didn't save. Check your connection and try again.";
+    render();
+  }
+}
+
+/* ---------- paper mode (works without the server) ---------- */
+function paperView(){
+  const p = paper;
+  if(p.stage === 'names') return `<section class="card">
+    <div class="center" style="display:flex;flex-direction:column;gap:10px">
+      <span class="eyebrow">Paper & camera edition</span>
+      <h2>Who's attending?</h2>
+      <p class="lead">One of you runs this page and shares the screen. You each write answers on paper and hold them up to the camera.</p>
+    </div>
+    <div class="places">
+      <div class="field"><label for="p-a">First guest</label><input type="text" id="p-a" maxlength="24"></div>
+      <div class="field"><label for="p-b">Second guest</label><input type="text" id="p-b" maxlength="24"></div>
+    </div>
+    <div class="row center"><button class="btn" data-act="paper-begin">Open the ballroom</button><button class="link" data-act="back-live">Back to live play</button></div>
+  </section>`;
+  if(p.stage === 'done') return finaleCard(p.names, p.sc, p.round, 'paper-again');
+  const subj = subjectOf(p.round), g = other(subj);
+  return `${progress(p.round)}
+    <section class="card center">
+      <span class="eyebrow">Toast ${p.round} of ${TOTAL} · in honour of ${esc(p.names[subj])}</span>
+      <p class="q">${question(p.round, p.names[subj])}</p>
+      <p class="small">${esc(p.names[subj])} writes the true answer. ${esc(p.names[g])} writes a guess. Count down from three and hold your papers up to the camera.</p>
+      <p class="lead">${esc(p.names[subj])}, how close was ${esc(p.names[g])}?</p>
+      <div class="row center"><button class="btn" data-act="paper-judge" data-pts="2">Spot on · 2</button><button class="btn ghost" data-act="paper-judge" data-pts="1">Close · 1</button><button class="btn ghost" data-act="paper-judge" data-pts="0">Not quite · 0</button></div>
+    </section>
+    ${scoreline(p.names, p.sc)}
+    <div class="row center"><button class="link" data-act="paper-end">End the evening early</button></div>`;
+}
+
+function offlineView(){
+  return `<section class="card center">
+    <span class="eyebrow">One moment</span>
+    <h2>The ballroom is still waking up</h2>
+    <p class="lead">Your two devices can't sync yet. This page keeps trying and will continue on its own once the server answers.</p>
+    <p class="small">If it doesn't connect, the paper edition works on any video call: one of you shares this screen and you both hold up handwritten answers.</p>
+    <div class="row center"><button class="btn ghost" data-act="paper">Play the paper edition</button></div>
+  </section>`;
+}
+
+/* ---------- actions ---------- */
+app.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if(!b) return;
+  const act = b.dataset.act, s = liveState();
+  switch(act){
+    case 'copy': {
+      const done = () => { copied = true; render(); setTimeout(() => { copied = false; render(); }, 2000); };
+      if(navigator.clipboard) navigator.clipboard.writeText(INVITE).then(done, () => selectInvite());
+      else selectInvite();
+      break;
+    }
+    case 'seat': {
+      const seat = b.dataset.seat, el = document.getElementById('name-' + seat);
+      const name = (el ? el.value : '').trim().slice(0,24);
+      if(!name){ el && el.focus(); return; }
+      mySeat = seat; store(SEAT_KEY, seat);
+      put('seat-' + seat, {name});
+      render(); break;
+    }
+    case 'seat-take': mySeat = b.dataset.seat; store(SEAT_KEY, mySeat); render(); break;
+    case 'open': put('game', {game: s.G, round: 1, ended: false}); break;
+    case 'seal': {
+      const el = document.getElementById(b.dataset.field); const text = (el ? el.value : '').trim().slice(0,280);
+      if(!text){ el && el.focus(); return; }
+      put(`g${s.G}-r${s.R}-${mySeat}`, {text}); break;
+    }
+    case 'judge': put(`g${s.G}-r${s.R}-judge`, {points: Number(b.dataset.pts)}); break;
+    case 'next': put('game', s.R >= TOTAL ? {game: s.G, round: s.R, ended: true} : {game: s.G, round: s.R + 1, ended: false}); break;
+    case 'end': put('game', {game: s.G, round: Math.max(s.R, 1), ended: true}); break;
+    case 'again': put('game', {game: s.G + 1, round: 1, ended: false}); break;
+    case 'paper': paper = paper || {stage:'names', names:{a:'',b:''}, round:1, sc:{a:0,b:0}}; mode = 'paper'; render(); break;
+    case 'back-live': mode = connected ? 'live' : 'offline'; render(); break;
+    case 'paper-begin': {
+      const a = document.getElementById('p-a').value.trim().slice(0,24), bb = document.getElementById('p-b').value.trim().slice(0,24);
+      if(!a){ document.getElementById('p-a').focus(); return; }
+      if(!bb){ document.getElementById('p-b').focus(); return; }
+      paper = {stage:'play', names:{a, b:bb}, round:1, sc:{a:0,b:0}}; render(); break;
+    }
+    case 'paper-judge': {
+      paper.sc[other(subjectOf(paper.round))] += Number(b.dataset.pts);
+      if(paper.round >= TOTAL) paper.stage = 'done'; else paper.round++;
+      render(); window.scrollTo({top:0, behavior:'smooth'}); break;
+    }
+    case 'paper-end': paper.stage = 'done'; render(); break;
+    case 'paper-again': paper = {stage:'play', names:paper.names, round:1, sc:{a:0,b:0}}; render(); break;
+  }
+});
+
+function selectInvite(){
+  const el = document.getElementById('invite-link'); if(!el) return;
+  const range = document.createRange(); range.selectNodeContents(el);
+  const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range);
+}
+
+/* ---------- connect ---------- */
+let connected = false;
+const slow = setTimeout(() => { if(mode === 'loading'){ mode = 'offline'; render(); } }, 20000);
+const events = new EventSource(`/api/rooms/${ROOM}/events`);
+events.onmessage = e => {
+  try { docs = JSON.parse(e.data) || {}; } catch(err){ return; }
+  connected = true; clearTimeout(slow);
+  if(mode === 'loading' || mode === 'offline') mode = 'live';
+  if(mode === 'live') render();
+};
+events.onerror = () => { connected = false; };
+render();
+</script>
+</body>
+</html>
