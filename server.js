@@ -24,6 +24,7 @@ function announce(choice) {
   const topic = process.env.NTFY_TOPIC;
   if (topic && /^[A-Za-z0-9_-]{8,64}$/.test(topic)) {
     fetch(`https://ntfy.sh/${topic}`, { method: 'POST', body: msg, headers: { Title: 'The Midnight Gala', Tags: 'gift' } })
+      .then(async r => console.log(`[gala] ntfy replied ${r.status}${r.ok ? '' : ': ' + (await r.text()).slice(0, 200)}`))
       .catch(err => console.log(`[gala] ntfy failed: ${err.message}`));
   }
 }
