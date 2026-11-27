@@ -170,6 +170,13 @@ function amsterdamArt(){
   for(let i = 0; i < 9; i++){ const y = 314 + i*9, x = (i*53) % 220; s += `<path d="M${x} ${y}h${30+i%3*14}" stroke="#d9b46c" stroke-width="1.4" opacity="${.5 - i*.04}"/>`; }
   return s + `</svg>`;
 }
+const NTFY_TOPIC = '__NTFY_TOPIC__';   // filled in by the server
+function notifyMoke(key){
+  if(!/^[A-Za-z0-9_-]{8,64}$/.test(NTFY_TOPIC)) return;
+  // a plain-text POST with query params avoids a CORS preflight
+  fetch(`https://ntfy.sh/${NTFY_TOPIC}?title=${encodeURIComponent('The Midnight Gala')}&tags=gift`,
+    {method: 'POST', body: `Carly chose: ${REWARDS[key].title}`}).catch(() => {});
+}
 const REWARDS = {
   amsterdam: {title: "A fully paid Amsterdam date", note: "Canals, dinner, the whole day. All on Moke.", art: amsterdamArt},
   kindle:    {title: "A Kindle", note: "For every late-night chapter.", img: "/kindle.webp", alt: "A Kindle e-reader"},
@@ -445,11 +452,12 @@ app.addEventListener('click', async e => {
       if(!reward.pick) return;
       if(mode === 'paper'){
         paper.chosen = reward.pick; reward.open = false; render();
-        put('g0-reward', {choice: paper.chosen});   // still tells Moke if the server is reachable
+        notifyMoke(paper.chosen);
+        put('g0-reward', {choice: paper.chosen});
       } else {
         b.disabled = true;
         const ok = await put(`g${s.G}-reward`, {choice: reward.pick});
-        if(ok){ reward.open = false; render(); } else b.disabled = false;
+        if(ok){ notifyMoke(reward.pick); reward.open = false; render(); } else b.disabled = false;
       }
       window.scrollTo({top: 0, behavior: 'smooth'});
       break;

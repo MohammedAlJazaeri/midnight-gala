@@ -8,25 +8,20 @@ const fs = require('fs');
 const path = require('path');
 
 const PORT = process.env.PORT || 3000;
-const INDEX = fs.readFileSync(path.join(__dirname, 'public', 'index.html'));
+// The ntfy topic is injected into the page at startup so it never sits in the public repo.
+// Carly's browser sends the notification itself: ntfy rate-limits Render's shared outbound IPs.
+const NTFY_TOPIC = /^[A-Za-z0-9_-]{8,64}$/.test(process.env.NTFY_TOPIC || '') ? process.env.NTFY_TOPIC : '';
+const INDEX = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8').replace('__NTFY_TOPIC__', NTFY_TOPIC);
 const IMAGES = {
   '/couple.webp': ['image/webp', fs.readFileSync(path.join(__dirname, 'public', 'couple.webp'))],
   '/kindle.webp': ['image/webp', fs.readFileSync(path.join(__dirname, 'public', 'kindle.webp'))],
   '/dress.jpg': ['image/jpeg', fs.readFileSync(path.join(__dirname, 'public', 'dress.jpg'))],
 };
 
-// When Carly locks in a reward: log it (visible in Render's Logs tab) and,
-// if NTFY_TOPIC is set, push it to the ntfy app on Moke's phone.
+// When Carly locks in a reward, log it (visible in Render's Logs tab) as a backup record.
 const REWARD_LABELS = { amsterdam: 'a fully paid Amsterdam date', kindle: 'the Kindle', dress: 'the lace gown' };
 function announce(choice) {
-  const msg = `Carly chose ${REWARD_LABELS[choice]}`;
-  console.log(`[gala] ${msg}`);
-  const topic = process.env.NTFY_TOPIC;
-  if (topic && /^[A-Za-z0-9_-]{8,64}$/.test(topic)) {
-    fetch(`https://ntfy.sh/${topic}`, { method: 'POST', body: msg, headers: { Title: 'The Midnight Gala', Tags: 'gift' } })
-      .then(async r => console.log(`[gala] ntfy replied ${r.status}${r.ok ? '' : ': ' + (await r.text()).slice(0, 200)}`))
-      .catch(err => console.log(`[gala] ntfy failed: ${err.message}`));
-  }
+  console.log(`[gala] Carly chose ${REWARD_LABELS[choice]}`);
 }
 
 const MAX_ROOMS = 500;
