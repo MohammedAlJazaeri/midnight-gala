@@ -9,10 +9,28 @@ const path = require('path');
 
 const PORT = process.env.PORT || 3000;
 const INDEX = fs.readFileSync(path.join(__dirname, 'public', 'index.html'));
+const IMAGES = {
+  '/couple.webp': ['image/webp', fs.readFileSync(path.join(__dirname, 'public', 'couple.webp'))],
+  '/kindle.webp': ['image/webp', fs.readFileSync(path.join(__dirname, 'public', 'kindle.webp'))],
+  '/dress.jpg': ['image/jpeg', fs.readFileSync(path.join(__dirname, 'public', 'dress.jpg'))],
+};
+
+// When Carly locks in a reward: log it (visible in Render's Logs tab) and,
+// if NTFY_TOPIC is set, push it to the ntfy app on Moke's phone.
+const REWARD_LABELS = { amsterdam: 'a fully paid Amsterdam date', kindle: 'the Kindle', dress: 'the lace gown' };
+function announce(choice) {
+  const msg = `Carly chose ${REWARD_LABELS[choice]}`;
+  console.log(`[gala] ${msg}`);
+  const topic = process.env.NTFY_TOPIC;
+  if (topic && /^[A-Za-z0-9_-]{8,64}$/.test(topic)) {
+    fetch(`https://ntfy.sh/${topic}`, { method: 'POST', body: msg, headers: { Title: 'The Midnight Gala', Tags: 'gift' } })
+      .catch(err => console.log(`[gala] ntfy failed: ${err.message}`));
+  }
+}
 
 const MAX_ROOMS = 500;
 const ROOM_TTL_MS = 24 * 60 * 60 * 1000;
-const DOC_RE = /^(game|seat-[ab]|g\d{1,4}-r\d{1,2}-(a|b|judge))$/;
+const DOC_RE = /^(game|seat-[ab]|g\d{1,4}-reward|g\d{1,4}-r\d{1,2}-(a|b|judge))$/;
 
 const rooms = new Map(); // code -> { docs, clients:Set<res>, touched }
 
@@ -51,6 +69,10 @@ function clean(id, d) {
   if (id.startsWith('seat-')) {
     if (typeof d.name !== 'string' || !d.name.trim()) return null;
     return { name: d.name.trim().slice(0, 24) };
+  }
+  if (id.endsWith('-reward')) {
+    if (!Object.hasOwn(REWARD_LABELS, d.choice)) return null;
+    return { choice: d.choice };
   }
   if (id.endsWith('-judge')) {
     if (![0, 1, 2].includes(d.points)) return null;
@@ -94,8 +116,10 @@ const server = http.createServer((req, res) => {
           if (typeof id !== 'string' || !DOC_RE.test(id) || !data || typeof data !== 'object') throw 0;
           const doc = clean(id, data);
           if (!doc) throw 0;
+          const isNewReward = id.endsWith('-reward') && r.docs[id]?.choice !== doc.choice;
           r.docs[id] = doc;
           broadcast(r);
+          if (isNewReward) announce(doc.choice);
           res.writeHead(204).end();
         } catch {
           res.writeHead(400).end();
@@ -111,6 +135,12 @@ const server = http.createServer((req, res) => {
   if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html')) {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
     res.end(INDEX);
+    return;
+  }
+  if (req.method === 'GET' && Object.hasOwn(IMAGES, url.pathname)) {
+    const [type, body] = IMAGES[url.pathname];
+    res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'public, max-age=86400' });
+    res.end(body);
     return;
   }
   if (url.pathname === '/healthz') { res.writeHead(200).end('ok'); return; }

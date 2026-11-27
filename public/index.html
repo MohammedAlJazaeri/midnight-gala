@@ -6,7 +6,7 @@
 <title>The Midnight Gala</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Italiana&family=Cormorant+Garamond:ital,wght@0,500;1,500;1,600&family=Jost:wght@400;500&display=swap">
 <style>
-/* Layout: one engraved invitation card on velvet, a single scene at a time (lobby → toasts → finale). */
+/* Layout: one engraved invitation card on velvet, a single scene at a time (lobby → toasts → finale → reward). */
 :root{
   --velvet:#240c14;
   --velvet-glow:#57203a;
@@ -23,10 +23,18 @@
 }
 *{box-sizing:border-box}
 html,body{min-height:100%}
-body{margin:0;background:radial-gradient(ellipse 90% 60% at 50% -10%,var(--velvet-glow) 0%,var(--velvet) 70%) fixed,var(--velvet);color:var(--ivory);font-family:var(--body);font-size:16px;line-height:1.55}
+body{margin:0;background:radial-gradient(ellipse 90% 60% at 50% -10%,var(--velvet-glow) 0%,var(--velvet) 70%) fixed,var(--velvet);color:var(--ivory);font-family:var(--body);font-size:16px;line-height:1.55;overflow-x:hidden}
 .wrap{max-width:640px;margin:0 auto;padding-block:calc(36px + env(safe-area-inset-top,0px)) calc(64px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:28px}
+body.wide .wrap{max-width:860px}
 main{display:flex;flex-direction:column;gap:20px}
 .brand{text-align:center;display:flex;flex-direction:column;gap:6px;align-items:center}
+/* Portrait: the couple stands in a gilded ballroom arch; it shrinks during play so the question stays in view */
+.portrait{margin:0 0 6px;position:relative;width:min(300px,72vw);aspect-ratio:1;transition:width .45s ease}
+.portrait::before{content:"";position:absolute;inset:10% 6% 0;border:1px solid var(--gold-dim);border-bottom:0;border-radius:50% 50% 0 0/38% 38% 0 0;background:radial-gradient(ellipse 70% 60% at 50% 38%,rgba(217,180,108,.30),rgba(217,180,108,.06) 60%,transparent 75%)}
+.portrait::after{content:"";position:absolute;left:-6%;right:-6%;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold) 20%,var(--gold) 80%,transparent)}
+.portrait canvas{position:relative;display:block;width:100%;height:100%;opacity:0;transition:opacity .8s ease;-webkit-mask-image:linear-gradient(to bottom,#000 78%,transparent 99%);mask-image:linear-gradient(to bottom,#000 78%,transparent 99%)}
+.portrait canvas.ready{opacity:1}
+body.compact .portrait{width:min(150px,40vw)}
 .eyebrow{font-size:.72rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold)}
 h1{font-family:var(--display);font-weight:400;font-size:clamp(2.4rem,8vw,3.6rem);letter-spacing:.05em;margin:0;line-height:1.05;text-wrap:balance}
 .rule{display:flex;align-items:center;gap:12px;color:var(--gold);width:min(260px,70%)}
@@ -40,22 +48,22 @@ p{margin:0}
 .small{font-size:.9rem;color:var(--muted)}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .row.center{justify-content:center}
-.btn{font:500 .82rem/1 var(--body);letter-spacing:.16em;text-transform:uppercase;padding:14px 22px;border:1px solid var(--gold);background:var(--gold);color:var(--velvet);cursor:pointer;border-radius:0;transition:background .2s,color .2s}
+.btn{font:500 .82rem/1 var(--body);letter-spacing:.16em;text-transform:uppercase;padding:14px 22px;border:1px solid var(--gold);background:var(--gold);color:var(--velvet);cursor:pointer;border-radius:0;transition:background .2s,color .2s,opacity .2s}
 .btn:hover{background:var(--ivory);border-color:var(--ivory)}
 .btn.ghost{background:transparent;color:var(--gold)}
 .btn.ghost:hover{background:var(--gold-dim);color:var(--ivory)}
+.btn:disabled{opacity:.4;cursor:default;background:var(--gold);border-color:var(--gold)}
 .link{background:none;border:0;color:var(--muted);font:inherit;font-size:.85rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px}
 .link:hover{color:var(--ivory)}
 :focus-visible{outline:2px solid var(--ivory)!important;outline-offset:3px}
 label{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
-input[type=text],textarea{width:100%;background:transparent;border:0;border-bottom:1px solid var(--gold-dim);color:var(--ivory);font-family:var(--serif);font-size:1.4rem;padding:8px 2px;resize:vertical;border-radius:0}
-input[type=text]:focus,textarea:focus{outline:none;border-bottom-color:var(--gold)}
-textarea{min-height:84px;border:1px solid var(--gold-dim);padding:12px}
+textarea{width:100%;background:transparent;color:var(--ivory);font-family:var(--serif);font-size:1.4rem;resize:vertical;border-radius:0;min-height:84px;border:1px solid var(--gold-dim);padding:12px}
+textarea:focus{outline:none;border-color:var(--gold)}
 .field{display:flex;flex-direction:column;gap:6px}
 .places{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.place{border:1px solid var(--gold-dim);padding:20px 18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.place{border:1px solid var(--gold-dim);padding:20px 18px;display:flex;flex-direction:column;gap:12px;min-width:0;align-items:flex-start}
 .place.mine{border-color:var(--gold);background:rgba(217,180,108,.07)}
-.place .who{font-family:var(--display);font-size:1.6rem;min-height:1.6em;overflow-wrap:anywhere}
+.place .who{font-family:var(--display);font-size:2rem;line-height:1.1}
 .invite{border:1px dashed var(--gold-dim);padding:14px;display:flex;flex-direction:column;gap:8px}
 .invite code{font-family:ui-monospace,Consolas,monospace;font-size:.85rem;color:var(--ivory);overflow-wrap:anywhere;user-select:all}
 .reveal{display:grid;grid-template-columns:1fr 1fr;gap:16px}
@@ -65,19 +73,52 @@ textarea{min-height:84px;border:1px solid var(--gold-dim);padding:12px}
 @keyframes press{from{transform:scale(1.35);opacity:0}to{transform:scale(1);opacity:1}}
 .scoreline{display:flex;justify-content:center;gap:28px;font-variant-numeric:tabular-nums;font-size:.85rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .scoreline b{color:var(--gold);font-weight:500;font-size:1.05rem;letter-spacing:0}
-.big{font-family:var(--display);font-size:3.4rem;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1}
 .verdict{font-family:var(--serif);font-size:1.35rem;font-style:italic}
 .banner{border:1px dashed var(--gold-dim);padding:12px 14px;font-size:.9rem;color:var(--muted)}
 .progress{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
 .progress i{width:14px;height:2px;background:var(--gold-dim)}
 .progress i.on{background:var(--gold)}
+
+/* Finale */
+.crown{font-family:var(--display);font-size:clamp(3rem,12vw,4.6rem);line-height:1;color:var(--gold);margin:0;letter-spacing:.04em;animation:rise .9s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.tally{display:flex;justify-content:center;gap:56px;font-variant-numeric:tabular-nums}
+.tally div{display:flex;flex-direction:column;align-items:center;gap:4px}
+.tally .n{font-family:var(--serif);font-weight:500;font-size:3rem;line-height:1;color:var(--ivory);font-variant-numeric:lining-nums tabular-nums}
+.tally .win .n{color:var(--gold)}
+.tally .who{font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+
+/* Reward chooser */
+.gifts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;width:100%}
+.gift{position:relative;display:flex;flex-direction:column;gap:0;padding:0;border:1px solid var(--gold-dim);background:var(--velvet);color:var(--ivory);cursor:pointer;text-align:left;font:inherit;min-width:0;transition:border-color .2s,transform .2s,box-shadow .2s}
+.gift:hover{border-color:var(--gold)}
+.gift .media{aspect-ratio:3/4;overflow:hidden;background:var(--velvet)}
+.gift .media img,.gift .media svg{display:block;width:100%;height:100%;object-fit:cover}
+.gift .media img{transform:scale(1.05)}
+.gift .label{padding:14px 14px 16px;display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--gold-dim)}
+.gift .title{font-family:var(--serif);font-size:1.3rem;font-weight:600;font-style:italic;line-height:1.15}
+.gift .note{font-size:.82rem;color:var(--muted)}
+.gift.picked{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),0 0 32px rgba(217,180,108,.35);transform:translateY(-4px)}
+.gift.picked .label{background:rgba(217,180,108,.12)}
+.gift .tick{position:absolute;top:10px;right:10px;background:var(--gold);color:var(--velvet);font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;padding:5px 8px;opacity:0;transition:opacity .2s}
+.gift.picked .tick{opacity:1}
+.gifts.dim .gift:not(.picked){opacity:.55}
+.gifts.single{grid-template-columns:minmax(0,300px);justify-content:center}
+.gift.static{cursor:default;width:100%}
+.decline{white-space:nowrap;transform-origin:center;transition:left .35s cubic-bezier(.3,1.4,.5,1),top .35s cubic-bezier(.3,1.4,.5,1),transform .35s ease}
+.decline.fled{position:fixed;z-index:50;background:var(--velvet);box-shadow:0 4px 18px rgba(0,0,0,.5)}
+
+@media (max-width:640px){.gifts{grid-template-columns:1fr}.gift{flex-direction:row}.gift .media{aspect-ratio:auto;width:38%;flex:none;min-height:150px}.gift .label{border-top:0;border-left:1px solid var(--gold-dim);justify-content:center}}
 @media (max-width:480px){.places,.reveal{grid-template-columns:1fr}.card{padding:28px 20px}}
-@media (prefers-reduced-motion:reduce){.seal{animation:none}.btn{transition:none}}
+@media (prefers-reduced-motion:reduce){.seal,.crown{animation:none}.btn,.portrait,.portrait canvas,.gift,.decline{transition:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="brand">
+    <figure class="portrait">
+      <canvas id="couple" width="1254" height="1254" role="img" aria-label="Pixel-art portrait of Moke and Carly in black tie"></canvas>
+    </figure>
     <span class="eyebrow">Black tie · Admit two</span>
     <h1>The Midnight Gala</h1>
     <span class="rule">✦</span>
@@ -88,26 +129,52 @@ textarea{min-height:84px;border:1px solid var(--gold-dim);padding:12px}
 </div>
 
 <script>
+/* ---------- the guests and their questions ---------- */
+const NAMES = {a: 'Moke', b: 'Carly'};
+// s = whose question it is (the honoree): a = Moke, b = Carly
 const QUESTIONS = [
-  "What would {n} order at a five-star restaurant?",
-  "Where would {n} go for the most extravagant date imaginable?",
-  "Which celebrity would {n} seat at their dinner table?",
-  "What is {n}'s signature drink?",
-  "What song would {n} request for your first dance?",
-  "What did {n} first notice about you?",
-  "If {n} won a million euros tonight, what would they buy first?",
-  "What is {n}'s secret guilty-pleasure movie or show?",
-  "Which small thing you do makes {n} smile the most?",
-  "What is {n}'s idea of a perfect lazy Sunday?",
-  "What is {n}'s biggest pet peeve?",
-  "Which fictional character is {n} most like, according to {n}?",
-  "Which city would {n} move to tomorrow if they could?",
-  "What is {n} most likely to be late for?",
-  "Which dish could {n} eat every day for a year?",
-  "What is the first thing {n} wants to do when you're finally together?"
+  {s:'b', q:"How many “mhm”s does Carly say in a day?"},
+  {s:'a', q:"Who is Moke's celebrity lookalike?"},
+  {s:'b', q:"Which fictional character is most like Carly?"},
+  {s:'a', q:"What dish could Moke eat every day for a year?"},
+  {s:'b', q:"What is Carly's ideal date?"},
+  {s:'a', q:"What is Moke's favourite saying?"},
+  {s:'b', q:"What is Carly's favourite saying?"},
+  {s:'a', q:"Which of Carly's sayings annoys Moke the most?"},
+  {s:'a', q:"What did Moke first notice about Carly?"},
+  {s:'b', q:"If Carly won a million euros tonight, what would she buy first?"},
+  {s:'b', q:"What is Carly's signature drink?"},
+  {s:'a', q:"Is Moke an inside or an outside person?"},
+  {s:'a', q:"What is the first thing Moke would do when you're finally together?"},
+  {s:'a', q:"What is Moke's favourite show?"},
+  {s:'b', q:"What is Carly's favourite show?"},
+  {s:'a', q:"What is Moke's dream country to visit?"}
 ];
 const TOTAL = QUESTIONS.length;
 const PTS_LABEL = {2:"Spot on", 1:"Close enough", 0:"Not quite"};
+
+/* ---------- Carly's rewards ---------- */
+function amsterdamArt(){
+  const houses = [[4,58,175],[62,50,215],[112,60,160],[172,54,200],[226,70,170]];
+  let s = `<svg viewBox="0 0 300 400" role="img" aria-label="Amsterdam canal houses at night"><rect width="300" height="400" fill="#2a0e18"/>`;
+  s += `<circle cx="232" cy="62" r="20" fill="#d9b46c" opacity=".9"/><circle cx="224" cy="58" r="20" fill="#2a0e18"/>`;
+  for(const [x,w,h] of houses){
+    const t = 300 - h, st = [.12,.24,.36];
+    s += `<path d="M${x} 300V${t+42}H${x+w*st[0]}V${t+28}H${x+w*st[1]}V${t+14}H${x+w*st[2]}V${t}H${x+w*(1-st[2])}V${t+14}H${x+w*(1-st[1])}V${t+28}H${x+w*(1-st[0])}V${t+42}H${x+w}V300Z" fill="#45182a" stroke="#d9b46c" stroke-width="1.2"/>`;
+    let k = x;
+    for(let y = t + 56; y < 286; y += 30){
+      for(const fx of [.22,.58]){ k = (k * 7 + 3) % 11; s += `<rect x="${x+w*fx}" y="${y}" width="${w*.2}" height="14" fill="#d9b46c" opacity="${k%3 ? .75 : .18}"/>`; }
+    }
+  }
+  s += `<rect y="300" width="300" height="100" fill="#1b0910"/>`;
+  for(let i = 0; i < 9; i++){ const y = 314 + i*9, x = (i*53) % 220; s += `<path d="M${x} ${y}h${30+i%3*14}" stroke="#d9b46c" stroke-width="1.4" opacity="${.5 - i*.04}"/>`; }
+  return s + `</svg>`;
+}
+const REWARDS = {
+  amsterdam: {title: "A fully paid Amsterdam date", note: "Canals, dinner, the whole day. All on Moke.", art: amsterdamArt},
+  kindle:    {title: "A Kindle", note: "For every late-night chapter.", img: "/kindle.webp", alt: "A Kindle e-reader"},
+  dress:     {title: "The lace gown", note: "Dark lace, halter neck, floor length.", img: "/dress.jpg", alt: "A dark lace halter gown"}
+};
 
 /* ---------- room from the URL ---------- */
 const params = new URLSearchParams(location.search);
@@ -121,47 +188,91 @@ const INVITE = location.origin + location.pathname + '?room=' + ROOM;
 const SEAT_KEY = 'gala-seat-' + ROOM;
 
 const app = document.getElementById('app');
-let mode = 'loading', docs = {}, saveNote = '', copied = false;
+let mode = 'loading', docs = {}, saveNote = '', copied = false, connected = false;
 let mySeat = load(SEAT_KEY);
 let paper = null;
+let reward = {open: false, pick: null, declines: 0, x: 0, y: 0};
 
 function load(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
 function store(k,v){ try{ v==null ? localStorage.removeItem(k) : localStorage.setItem(k,v); }catch(e){} }
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const other = s => s === 'a' ? 'b' : 'a';
-const subjectOf = r => r % 2 === 1 ? 'a' : 'b';
-const question = (r, name) => esc(QUESTIONS[r-1]).split('{n}').join(esc(name));
+const subjectOf = r => QUESTIONS[r-1].s;
+function tally(judgeOf){ const sc = {a:0, b:0}; for(let r=1; r<=TOTAL; r++){ const p = judgeOf(r); if(typeof p === 'number') sc[other(subjectOf(r))] += p; } return sc; }
 
 /* ---------- render with input preservation ---------- */
 function render(){
-  const vals = {}; app.querySelectorAll('input,textarea').forEach(el => { if(el.id) vals[el.id] = el.value; });
+  const vals = {}; app.querySelectorAll('textarea').forEach(el => { if(el.id) vals[el.id] = el.value; });
   const act = document.activeElement && app.contains(document.activeElement) ? document.activeElement.id : null;
   app.innerHTML = mode === 'live' ? liveView()
     : mode === 'paper' ? paperView()
     : mode === 'loading' ? `<section class="card center"><p class="lead">Waking up the ballroom…</p><p class="small">The first visit can take up to a minute while the server starts.</p></section>`
     : offlineView();
   for(const id in vals){ const el = document.getElementById(id); if(el) el.value = vals[id]; }
-  if(act){ const el = document.getElementById(act); if(el){ el.focus(); try{ const n = el.value.length; el.setSelectionRange(n,n); }catch(e){} } }
+  if(act){ const el = document.getElementById(act); if(el && el.tagName === 'TEXTAREA'){ el.focus(); try{ const n = el.value.length; el.setSelectionRange(n,n); }catch(e){} } }
+  document.body.classList.toggle('compact', !!app.querySelector('.q, .gifts'));
+  document.body.classList.toggle('wide', !!app.querySelector('.gifts:not(.single)'));
 }
 
 function progress(r){ let h='<div class="progress" aria-hidden="true">'; for(let i=1;i<=TOTAL;i++) h += `<i class="${i<=r?'on':''}"></i>`; return h+'</div>'; }
-function scoreline(names, sc){ return `<div class="scoreline"><span>${esc(names.a)} <b>${sc.a}</b></span><span>${esc(names.b)} <b>${sc.b}</b></span></div>`; }
+function scoreline(sc){ return `<div class="scoreline"><span>${NAMES.a} <b>${sc.a}</b></span><span>${NAMES.b} <b>${sc.b}</b></span></div>`; }
 
-function finaleCard(names, sc, rounds, againAct){
-  const max = Math.ceil(rounds/2)*2;
-  let title, line;
-  if(sc.a === sc.b){ title = "A perfect match"; line = "You know each other equally well. Raise a glass to that."; }
-  else { const w = sc.a > sc.b ? 'a' : 'b'; title = `${esc(names[w])} takes the crown`; line = `${esc(names[w])} knows ${esc(names[other(w)])} best tonight. The loser plans the next date.`; }
+/* ---------- finale and reward ---------- */
+function giftCard(key, {static: isStatic = false, picked = false} = {}){
+  const g = REWARDS[key];
+  const media = g.img ? `<img src="${g.img}" alt="${esc(g.alt)}" loading="lazy">` : g.art();
+  const inner = `<div class="media">${media}</div><div class="label"><span class="title">${esc(g.title)}</span><span class="note">${esc(g.note)}</span></div><span class="tick">Chosen</span>`;
+  return isStatic
+    ? `<div class="gift static picked">${inner}</div>`
+    : `<button class="gift ${picked?'picked':''}" data-act="pick" data-gift="${key}" aria-pressed="${picked}">${inner}</button>`;
+}
+
+// ctx: {viewer: 'a'|'b'|null (null = shared screen), chosen: key|null, againAct}
+function finaleView(sc, ctx){
+  const w = sc.a === sc.b ? null : (sc.a > sc.b ? 'a' : 'b');
+  const canChoose = ctx.viewer === 'b' || ctx.viewer === null;
+
+  if(ctx.chosen){
+    const mine = ctx.viewer === 'b';
+    return `<section class="card center">
+      <span class="eyebrow">${mine ? 'Locked in' : 'Carly has chosen'}</span>
+      <h2>${mine ? 'Your reward' : "Carly's reward"}</h2>
+      <div class="gifts single">${giftCard(ctx.chosen, {static: true})}</div>
+      <p class="lead">${mine ? 'Excellent taste. Moke has been told.' : 'Excellent taste.'}</p>
+    </section>
+    <div class="row center"><button class="link" data-act="${ctx.againAct}">Host another gala</button></div>`;
+  }
+
+  if(reward.open && canChoose){
+    const gifts = Object.keys(REWARDS).map(k => giftCard(k, {picked: reward.pick === k})).join('');
+    const gone = reward.declines >= 7;
+    const scale = Math.pow(0.72, reward.declines);
+    const declineBtn = gone ? '' : `<button class="btn ghost decline ${reward.declines ? 'fled' : ''}" data-act="decline"
+        style="${reward.declines ? `left:${reward.x}px;top:${reward.y}px;transform:scale(${scale.toFixed(3)})` : ''}">Decline</button>`;
+    return `<section class="card center">
+      <span class="eyebrow">The winner's table</span>
+      <h2>Choose your reward</h2>
+      <p class="lead">Tap the one you want, then lock it in.</p>
+      <div class="gifts ${reward.pick ? 'dim' : ''}">${gifts}</div>
+      <div class="row center"><button class="btn" data-act="submit-gift" ${reward.pick ? '' : 'disabled'}>Lock it in</button>${declineBtn}</div>
+    </section>`;
+  }
+
+  let headline;
+  if(w === null) headline = "It's a tie";
+  else if(ctx.viewer === w) headline = "You won";
+  else headline = `${NAMES[w]} won`;
+
   return `<section class="card center">
     <span class="eyebrow">The final toast</span>
-    <h2>${title}</h2>
-    <div class="row center" style="gap:48px">
-      <div><div class="big">${sc.a}</div><p class="small">${esc(names.a)}</p></div>
-      <div><div class="big">${sc.b}</div><p class="small">${esc(names.b)}</p></div>
+    <p class="crown">${headline}</p>
+    <div class="tally">
+      <div class="${w==='a'?'win':''}"><span class="n">${sc.a}</span><span class="who">${NAMES.a}</span></div>
+      <div class="${w==='b'?'win':''}"><span class="n">${sc.b}</span><span class="who">${NAMES.b}</span></div>
     </div>
-    <p class="lead">${line}</p>
-    <p class="small">Out of a possible ${max} points each. Now put on a slow song and dance.</p>
-    <div class="row center"><button class="btn" data-act="${againAct}">Host another gala</button></div>
+    ${canChoose
+      ? `<div class="row center"><button class="btn" data-act="open-rewards">Choose ${ctx.viewer === 'b' ? 'your' : "Carly's"} reward</button></div>`
+      : `<p class="lead">Carly is choosing her reward…</p>`}
   </section>`;
 }
 
@@ -169,76 +280,73 @@ function finaleCard(names, sc, rounds, againAct){
 function liveState(){
   const g = docs.game || {game:1, round:0, ended:false};
   const G = g.game || 1, R = g.round || 0;
-  const names = {a: docs['seat-a']?.name || '', b: docs['seat-b']?.name || ''};
-  const sc = {a:0, b:0};
-  for(let r=1; r<=TOTAL; r++){ const j = docs[`g${G}-r${r}-judge`]; if(j && typeof j.points === 'number') sc[other(subjectOf(r))] += j.points; }
-  return {G, R, ended: !!g.ended, names, sc,
+  return {G, R, ended: !!g.ended,
+    seated: {a: !!docs['seat-a'], b: !!docs['seat-b']},
+    sc: tally(r => docs[`g${G}-r${r}-judge`]?.points),
     ans: {a: docs[`g${G}-r${R}-a`]?.text, b: docs[`g${G}-r${R}-b`]?.text},
-    judge: docs[`g${G}-r${R}-judge`]?.points};
+    judge: docs[`g${G}-r${R}-judge`]?.points,
+    chosen: docs[`g${G}-reward`]?.choice || null};
 }
 
 function liveView(){
   const s = liveState();
   const banner = saveNote ? `<p class="banner">${esc(saveNote)}</p>` : '';
 
-  if(!mySeat || !s.names[mySeat] || s.R === 0) return banner + lobbyView(s);
-  if(s.ended) return banner + finaleCard(s.names, s.sc, s.R, 'again');
+  if(!mySeat || !s.seated[mySeat] || s.R === 0) return banner + lobbyView(s);
+  if(s.ended) return banner + finaleView(s.sc, {viewer: mySeat, chosen: s.chosen, againAct: 'again'});
 
   const subj = subjectOf(s.R), guesser = other(subj), me = mySeat, them = other(me);
   const iAmSubject = me === subj;
   let body;
   if(s.ans.a != null && s.ans.b != null){
     body = `<div class="reveal">
-      <div class="envelope"><label>${esc(s.names[subj])}'s answer</label><p class="ans">${esc(s.ans[subj])}</p></div>
-      <div class="envelope"><label>${esc(s.names[guesser])}'s guess</label><p class="ans">${esc(s.ans[guesser])}</p></div>
+      <div class="envelope"><label>${NAMES[subj]}'s answer</label><p class="ans">${esc(s.ans[subj])}</p></div>
+      <div class="envelope"><label>${NAMES[guesser]}'s guess</label><p class="ans">${esc(s.ans[guesser])}</p></div>
     </div>`;
     if(s.judge == null){
       body += iAmSubject
-        ? `<p class="lead">How close did ${esc(s.names[guesser])} get?</p>
+        ? `<p class="lead">How close did ${NAMES[guesser]} get?</p>
            <div class="row center"><button class="btn" data-act="judge" data-pts="2">Spot on · 2</button><button class="btn ghost" data-act="judge" data-pts="1">Close · 1</button><button class="btn ghost" data-act="judge" data-pts="0">Not quite · 0</button></div>`
-        : `<p class="lead">Waiting for ${esc(s.names[subj])} to judge your guess…</p>`;
+        : `<p class="lead">Waiting for ${NAMES[subj]} to judge your guess…</p>`;
     } else {
-      body += `<p class="verdict">${PTS_LABEL[s.judge]}: ${s.judge} ${s.judge===1?'point':'points'} to ${esc(s.names[guesser])}.</p>
+      body += `<p class="verdict">${PTS_LABEL[s.judge]}: ${s.judge} ${s.judge===1?'point':'points'} to ${NAMES[guesser]}.</p>
         <div class="row center"><button class="btn" data-act="next">${s.R >= TOTAL ? 'To the final toast' : 'Next toast'}</button></div>`;
     }
   } else if(s.ans[me] != null){
-    body = `<div class="seal" aria-hidden="true">${esc((s.names[me]||'?').charAt(0).toUpperCase())}</div>
-      <p class="lead">Sealed. Waiting for ${esc(s.names[them])} to seal theirs…</p>`;
+    body = `<div class="seal" aria-hidden="true">${NAMES[me].charAt(0)}</div>
+      <p class="lead">Sealed. Waiting for ${NAMES[them]} to seal theirs…</p>`;
   } else {
     const id = `answer-${s.G}-${s.R}`;
-    body = `<p class="small">${iAmSubject ? 'Answer truthfully, about yourself.' : `Guess what ${esc(s.names[subj])} will say.`} ${s.ans[them] != null ? `${esc(s.names[them])} has already sealed theirs.` : ''}</p>
+    body = `<p class="small">${iAmSubject ? 'Answer truthfully, about yourself.' : `Guess what ${NAMES[subj]} will say.`} ${s.ans[them] != null ? `${NAMES[them]} has already sealed theirs.` : ''}</p>
       <div class="field"><label for="${id}">Your ${iAmSubject ? 'answer' : 'guess'}</label><textarea id="${id}" maxlength="280" placeholder="Write it here…"></textarea></div>
       <div class="row center"><button class="btn" data-act="seal" data-field="${id}">Seal it</button></div>`;
   }
   return banner + `${progress(s.R)}
     <section class="card center">
-      <span class="eyebrow">Toast ${s.R} of ${TOTAL} · in honour of ${esc(s.names[subj])}</span>
-      <p class="q">${question(s.R, s.names[subj])}</p>
+      <span class="eyebrow">Toast ${s.R} of ${TOTAL} · in honour of ${NAMES[subj]}</span>
+      <p class="q">${esc(QUESTIONS[s.R-1].q)}</p>
       ${body}
     </section>
-    ${scoreline(s.names, s.sc)}
+    ${scoreline(s.sc)}
     <div class="row center"><button class="link" data-act="end">End the evening early</button></div>`;
 }
 
 function lobbyView(s){
   const place = seat => {
-    const mine = mySeat === seat, name = s.names[seat];
-    const id = `name-${seat}`;
+    const mine = mySeat === seat;
     return `<div class="place ${mine?'mine':''}">
-      <span class="eyebrow">${seat==='a'?'First':'Second'} place card</span>
-      ${mine || !name
-        ? `<div class="field"><label for="${id}">${mine ? 'Your name' : 'Name'}</label><input type="text" id="${id}" maxlength="24" value="${esc(name)}" placeholder="Your name"></div>
-           <button class="btn ${mine?'':'ghost'}" data-act="seat" data-seat="${seat}">${mine ? 'Update' : 'This is me'}</button>`
-        : `<div class="who">${esc(name)}</div><p class="small">Seated</p>
-           <button class="link" data-act="seat-take" data-seat="${seat}">That's me, on this device</button>`}
+      <span class="eyebrow">Place card</span>
+      <span class="who">${NAMES[seat]}</span>
+      <p class="small">${s.seated[seat] ? (mine ? 'Seated on this device' : 'Seated') : 'Not seated yet'}</p>
+      ${mine ? '' : `<button class="btn ${s.seated[seat] ? 'ghost' : ''}" data-act="seat" data-seat="${seat}">I'm ${NAMES[seat]}</button>`}
     </div>`;
   };
-  const ready = s.names.a && s.names.b && mySeat && s.names[mySeat];
+  const ready = s.seated.a && s.seated.b && mySeat && s.seated[mySeat];
   return `<section class="card">
     <div class="center" style="display:flex;flex-direction:column;gap:10px">
       <span class="eyebrow">You are cordially invited</span>
       <h2>Find your place card</h2>
-      <p class="lead">Each of you opens this invitation on your own device and claims a seat.</p>
+      <p class="lead">Each of you opens this invitation on your own device and takes your seat.</p>
     </div>
     <div class="invite">
       <label>Send your date this link</label>
@@ -246,10 +354,10 @@ function lobbyView(s){
       <div class="row"><button class="btn ghost" data-act="copy">${copied ? 'Copied' : 'Copy link'}</button></div>
     </div>
     <div class="places">${place('a')}${place('b')}</div>
-    <p class="small">Over ${TOTAL} toasts you take turns as the honoree. The honoree answers a question about themselves, the other guesses, and both answers stay sealed until you've each locked in. The honoree then judges the guess: 2 points for spot on, 1 for close.</p>
+    <p class="small">Over ${TOTAL} toasts, each question honours one of you. The honoree answers truthfully, the other guesses, and both answers stay sealed until you've each locked in. The honoree then judges the guess: 2 points for spot on, 1 for close. The winner claims a reward.</p>
     <div class="row center">${ready
       ? `<button class="btn" data-act="open">Open the ballroom</button>`
-      : `<p class="small">${mySeat ? 'Waiting for your date to take a seat…' : 'Choose your seat to begin.'}</p>`}</div>
+      : `<p class="small">${mySeat ? 'Waiting for your date to take a seat…' : 'Take your seat to begin.'}</p>`}</div>
   </section>`;
 }
 
@@ -258,39 +366,29 @@ async function put(id, data){
     const r = await fetch(`/api/rooms/${ROOM}/docs`, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({id, data})});
     if(!r.ok) throw new Error(r.status);
     if(saveNote){ saveNote = ''; render(); }
+    return true;
   } catch(e){
     saveNote = "That didn't save. Check your connection and try again.";
     render();
+    return false;
   }
 }
 
-/* ---------- paper mode (works without the server) ---------- */
+/* ---------- paper mode (one shared screen) ---------- */
 function paperView(){
   const p = paper;
-  if(p.stage === 'names') return `<section class="card">
-    <div class="center" style="display:flex;flex-direction:column;gap:10px">
-      <span class="eyebrow">Paper & camera edition</span>
-      <h2>Who's attending?</h2>
-      <p class="lead">One of you runs this page and shares the screen. You each write answers on paper and hold them up to the camera.</p>
-    </div>
-    <div class="places">
-      <div class="field"><label for="p-a">First guest</label><input type="text" id="p-a" maxlength="24"></div>
-      <div class="field"><label for="p-b">Second guest</label><input type="text" id="p-b" maxlength="24"></div>
-    </div>
-    <div class="row center"><button class="btn" data-act="paper-begin">Open the ballroom</button><button class="link" data-act="back-live">Back to live play</button></div>
-  </section>`;
-  if(p.stage === 'done') return finaleCard(p.names, p.sc, p.round, 'paper-again');
+  if(p.stage === 'done') return finaleView(p.sc, {viewer: null, chosen: p.chosen, againAct: 'paper-again'});
   const subj = subjectOf(p.round), g = other(subj);
   return `${progress(p.round)}
     <section class="card center">
-      <span class="eyebrow">Toast ${p.round} of ${TOTAL} · in honour of ${esc(p.names[subj])}</span>
-      <p class="q">${question(p.round, p.names[subj])}</p>
-      <p class="small">${esc(p.names[subj])} writes the true answer. ${esc(p.names[g])} writes a guess. Count down from three and hold your papers up to the camera.</p>
-      <p class="lead">${esc(p.names[subj])}, how close was ${esc(p.names[g])}?</p>
+      <span class="eyebrow">Toast ${p.round} of ${TOTAL} · in honour of ${NAMES[subj]}</span>
+      <p class="q">${esc(QUESTIONS[p.round-1].q)}</p>
+      <p class="small">${NAMES[subj]} writes the true answer. ${NAMES[g]} writes a guess. Count down from three and hold your papers up to the camera.</p>
+      <p class="lead">${NAMES[subj]}, how close was ${NAMES[g]}?</p>
       <div class="row center"><button class="btn" data-act="paper-judge" data-pts="2">Spot on · 2</button><button class="btn ghost" data-act="paper-judge" data-pts="1">Close · 1</button><button class="btn ghost" data-act="paper-judge" data-pts="0">Not quite · 0</button></div>
     </section>
-    ${scoreline(p.names, p.sc)}
-    <div class="row center"><button class="link" data-act="paper-end">End the evening early</button></div>`;
+    ${scoreline(p.sc)}
+    <div class="row center"><button class="link" data-act="paper-end">End the evening early</button><button class="link" data-act="back-live">Back to live play</button></div>`;
 }
 
 function offlineView(){
@@ -304,7 +402,16 @@ function offlineView(){
 }
 
 /* ---------- actions ---------- */
-app.addEventListener('click', e => {
+function flee(){
+  reward.declines++;
+  const vw = window.innerWidth, vh = window.innerHeight, bw = 150, bh = 50;
+  let x, y, tries = 0;
+  do { x = 12 + Math.random() * Math.max(10, vw - bw - 24); y = 12 + Math.random() * Math.max(10, vh - bh - 24); tries++; }
+  while(tries < 10 && Math.hypot(x - reward.x, y - reward.y) < 160);
+  reward.x = Math.round(x); reward.y = Math.round(y);
+}
+
+app.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if(!b) return;
   const act = b.dataset.act, s = liveState();
   switch(act){
@@ -315,14 +422,11 @@ app.addEventListener('click', e => {
       break;
     }
     case 'seat': {
-      const seat = b.dataset.seat, el = document.getElementById('name-' + seat);
-      const name = (el ? el.value : '').trim().slice(0,24);
-      if(!name){ el && el.focus(); return; }
+      const seat = b.dataset.seat;
       mySeat = seat; store(SEAT_KEY, seat);
-      put('seat-' + seat, {name});
+      put('seat-' + seat, {name: NAMES[seat]});
       render(); break;
     }
-    case 'seat-take': mySeat = b.dataset.seat; store(SEAT_KEY, mySeat); render(); break;
     case 'open': put('game', {game: s.G, round: 1, ended: false}); break;
     case 'seal': {
       const el = document.getElementById(b.dataset.field); const text = (el ? el.value : '').trim().slice(0,280);
@@ -332,22 +436,34 @@ app.addEventListener('click', e => {
     case 'judge': put(`g${s.G}-r${s.R}-judge`, {points: Number(b.dataset.pts)}); break;
     case 'next': put('game', s.R >= TOTAL ? {game: s.G, round: s.R, ended: true} : {game: s.G, round: s.R + 1, ended: false}); break;
     case 'end': put('game', {game: s.G, round: Math.max(s.R, 1), ended: true}); break;
-    case 'again': put('game', {game: s.G + 1, round: 1, ended: false}); break;
-    case 'paper': paper = paper || {stage:'names', names:{a:'',b:''}, round:1, sc:{a:0,b:0}}; mode = 'paper'; render(); break;
-    case 'back-live': mode = connected ? 'live' : 'offline'; render(); break;
-    case 'paper-begin': {
-      const a = document.getElementById('p-a').value.trim().slice(0,24), bb = document.getElementById('p-b').value.trim().slice(0,24);
-      if(!a){ document.getElementById('p-a').focus(); return; }
-      if(!bb){ document.getElementById('p-b').focus(); return; }
-      paper = {stage:'play', names:{a, b:bb}, round:1, sc:{a:0,b:0}}; render(); break;
+    case 'again': reward = {open:false, pick:null, declines:0, x:0, y:0}; put('game', {game: s.G + 1, round: 1, ended: false}); break;
+
+    case 'open-rewards': reward.open = true; render(); window.scrollTo({top: 0, behavior: 'smooth'}); break;
+    case 'pick': reward.pick = b.dataset.gift; render(); break;
+    case 'decline': flee(); render(); break;
+    case 'submit-gift': {
+      if(!reward.pick) return;
+      if(mode === 'paper'){
+        paper.chosen = reward.pick; reward.open = false; render();
+        put('g0-reward', {choice: paper.chosen});   // still tells Moke if the server is reachable
+      } else {
+        b.disabled = true;
+        const ok = await put(`g${s.G}-reward`, {choice: reward.pick});
+        if(ok){ reward.open = false; render(); } else b.disabled = false;
+      }
+      window.scrollTo({top: 0, behavior: 'smooth'});
+      break;
     }
+
+    case 'paper': paper = paper || {stage:'play', round:1, sc:{a:0,b:0}, chosen:null}; mode = 'paper'; render(); break;
+    case 'back-live': mode = connected ? 'live' : 'offline'; render(); break;
     case 'paper-judge': {
       paper.sc[other(subjectOf(paper.round))] += Number(b.dataset.pts);
       if(paper.round >= TOTAL) paper.stage = 'done'; else paper.round++;
       render(); window.scrollTo({top:0, behavior:'smooth'}); break;
     }
     case 'paper-end': paper.stage = 'done'; render(); break;
-    case 'paper-again': paper = {stage:'play', names:paper.names, round:1, sc:{a:0,b:0}}; render(); break;
+    case 'paper-again': paper = {stage:'play', round:1, sc:{a:0,b:0}, chosen:null}; reward = {open:false, pick:null, declines:0, x:0, y:0}; render(); break;
   }
 });
 
@@ -357,8 +473,45 @@ function selectInvite(){
   const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range);
 }
 
+/* ---------- portrait: lift the couple off their white background ---------- */
+(function(){
+  const c = document.getElementById('couple');
+  const img = new Image();
+  img.onload = () => {
+    const w = img.naturalWidth, h = img.naturalHeight;
+    c.width = w; c.height = h;
+    const ctx = c.getContext('2d', {willReadFrequently: true});
+    ctx.drawImage(img, 0, 0);
+    let d; try { d = ctx.getImageData(0, 0, w, h); } catch(e){ c.classList.add('ready'); return; }
+    const p = d.data, seen = new Uint8Array(w*h), stack = [];
+    const isBg = i => { const o = i*4, r = p[o], g = p[o+1], b = p[o+2];
+      return (r > 222 && g > 222 && b > 222) || (g > 140 && r < 130 && b < 130); };
+    for(let x = 0; x < w; x++) stack.push(x);
+    for(let y = 0; y < h; y++) stack.push(y*w, y*w + w - 1);
+    while(stack.length){
+      const i = stack.pop(); if(seen[i]) continue; seen[i] = 1;
+      if(!isBg(i)) continue;
+      p[i*4+3] = 0;
+      const x = i % w;
+      if(x > 0) stack.push(i-1); if(x < w-1) stack.push(i+1);
+      if(i >= w) stack.push(i-w); if(i < w*(h-1)) stack.push(i+w);
+    }
+    const clear = [];
+    for(let i = 0; i < w*h; i++){
+      const o = i*4; if(p[o+3] === 0) continue;
+      if(p[o] > 190 && p[o+1] > 190 && p[o+2] > 190){
+        const x = i % w;
+        if((x > 0 && p[o-1] === 0) || (x < w-1 && p[o+7] === 0) || (i >= w && p[o-4*w+3] === 0) || (i < w*(h-1) && p[o+4*w+3] === 0)) clear.push(o);
+      }
+    }
+    clear.forEach(o => { p[o+3] = 0; });
+    ctx.putImageData(d, 0, 0);
+    c.classList.add('ready');
+  };
+  img.src = '/couple.webp';
+})();
+
 /* ---------- connect ---------- */
-let connected = false;
 const slow = setTimeout(() => { if(mode === 'loading'){ mode = 'offline'; render(); } }, 20000);
 const events = new EventSource(`/api/rooms/${ROOM}/events`);
 events.onmessage = e => {
